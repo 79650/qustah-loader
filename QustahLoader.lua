@@ -27,8 +27,10 @@ local function gameHere()
 	return nil
 end
 
--- after every teleport the loader runs again (once queued per server), so the next place opens its own script; the
--- scripts' own "re-execute after teleport" stays out of it while this is on (env.QustahLoaderQueued)
+-- after every teleport the loader runs again (queued once per server, the moment a teleport starts, as Infinite
+-- Yield's keepiy does: a queue made long before can be pushed out by scripts queued after it on some executors), so
+-- the next place opens its own script; the scripts' own "re-execute after teleport" stays out of it while this is on
+-- (env.QustahLoaderQueued)
 local env = (getgenv and getgenv()) or _G
 local queue = (syn and syn.queue_on_teleport) or queue_on_teleport or (fluxus and fluxus.queue_on_teleport)
 -- Luarmor reads the key from the global script_key, which is gone in the next place: it goes along in the queued code
@@ -42,7 +44,12 @@ if queue and not env.QustahLoaderQueued then
 	if type(key) == "string" and key ~= "" then
 		code = ("script_key = %q\nlocal env = (getgenv and getgenv()) or _G env.script_key = script_key\n"):format(key) .. code
 	end
-	env.QustahLoaderQueued = pcall(queue, code)
+	env.QustahLoaderQueued = true
+	local queued = false
+	game:GetService("Players").LocalPlayer.OnTeleport:Connect(function(state)
+		if queued or not (state == Enum.TeleportState.Started or state == Enum.TeleportState.InProgress) then return end
+		queued = pcall(queue, code)
+	end)
 end
 
 local entry = gameHere()
