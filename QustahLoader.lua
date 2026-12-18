@@ -31,11 +31,17 @@ end
 -- scripts' own "re-execute after teleport" stays out of it while this is on (env.QustahLoaderQueued)
 local env = (getgenv and getgenv()) or _G
 local queue = (syn and syn.queue_on_teleport) or queue_on_teleport or (fluxus and fluxus.queue_on_teleport)
+-- Luarmor reads the key from the global script_key, which is gone in the next place: it goes along in the queued code
+-- (it stays on this PC, inside the executor's teleport queue)
+local key = script_key or env.script_key
 if queue and not env.QustahLoaderQueued then
 	local code = ('local function get(url) local ok, text = pcall(function() return game:HttpGet(url .. "?t=" .. os.time(), true) end) '
 		.. 'if ok and type(text) == "string" and #text > 0 then return text end end\n'
 		.. 'if not game:IsLoaded() then game.Loaded:Wait() end\n'
 		.. 'local source = get(%q) or get(%q) if source then loadstring(source)() end'):format(selfLink, mirrorOf(selfLink))
+	if type(key) == "string" and key ~= "" then
+		code = ("script_key = %q\nlocal env = (getgenv and getgenv()) or _G env.script_key = script_key\n"):format(key) .. code
+	end
 	env.QustahLoaderQueued = pcall(queue, code)
 end
 
