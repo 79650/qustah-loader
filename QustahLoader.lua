@@ -5,8 +5,8 @@ local selfLink = "https://raw.githubusercontent.com/79650/qustah-loader/refs/hea
 local luarmor = "https://api.luarmor.net/files/v4/loaders/%s.lua"
 local games = {
 	{ Name = "Shindo Life", GameIds = { 1511883870 }, Script = "e20e6446b04d9fc65c6ef4794edc13f6" },
-	{ Name = "Target Assist", PlaceIds = { 12946369250 }, Script = "dc28369473746902c3daad1d7c03828f" },
-	{ Name = "Epic Minigames", PlaceIds = { 277751860 }, Script = "bf61b7b56b2be58038ca8176f714ef44" },
+	-- (Minigames carries Target Assist: in its place it runs that)
+	{ Name = "Minigames", PlaceIds = { 277751860, 12946369250 }, Script = "bf61b7b56b2be58038ca8176f714ef44" },
 }
 
 local StarterGui = game:GetService("StarterGui")
