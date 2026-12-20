@@ -1,7 +1,7 @@
 -- Qustāh · Loader
 
 -- this file: queued after every teleport, so the next place opens its own script
-local selfLink = "https://raw.githubusercontent.com/79650/qustah-loader/refs/heads/main/QustahLoader.lua"
+local selfLink = "https://qustah.xyz/loader.lua"
 local luarmor = "https://api.luarmor.net/files/v4/loaders/%s.lua"
 local games = {
 	{ Name = "Shindo Life", GameIds = { 1511883870 }, Script = "e20e6446b04d9fc65c6ef4794edc13f6" },
