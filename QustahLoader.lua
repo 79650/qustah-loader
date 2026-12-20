@@ -36,14 +36,13 @@ end
 local env = (getgenv and getgenv()) or _G
 local queue = (syn and syn.queue_on_teleport) or queue_on_teleport or (fluxus and fluxus.queue_on_teleport)
 if queue and env.QustahLoaderQueued ~= game.JobId then
-	local code = ('local function get(url) local ok, text = pcall(function() return game:HttpGet(url .. "?t=" .. os.time(), true) end) '
-		.. 'if ok and type(text) == "string" and #text > 0 then return text end end\n'
+	-- (no "?t=" here: qustah.xyz/loader.lua is routed to the Worker only without a query string, and the Worker never caches)
+	local code = ('local function say(text) pcall(function() game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Qustāh", Text = text, Duration = 8 }) end) end\n'
 		.. 'if not game:IsLoaded() then game.Loaded:Wait() end\n'
 		.. 'warn("[Qustāh] reloading after the teleport")\n'
-		.. 'local source = get(%q) or get(%q)\n'
-		.. 'if source then loadstring(source)() else\n'
-		.. '\tpcall(function() game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Qustāh", Text = "Couldn\'t reload after the teleport", Duration = 8 }) end)\n'
-		.. 'end'):format(selfLink, mirrorOf(selfLink))
+		.. 'local ok, source = pcall(function() return game:HttpGet(%q, true) end)\n'
+		.. 'local run = loadstring(ok and type(source) == "string" and source or "")\n'
+		.. 'if run then run() else say("Couldn\'t reload after the teleport: " .. tostring(ok and "not a script" or source)) end'):format(selfLink)
 	env.QustahLoaderQueued = game.JobId
 	local queued = false
 	game:GetService("Players").LocalPlayer.OnTeleport:Connect(function(state)
