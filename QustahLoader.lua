@@ -30,15 +30,20 @@ end
 -- after every teleport the loader runs again (queued once per server, the moment a teleport starts, as Infinite
 -- Yield's keepiy does: a queue made long before can be pushed out by scripts queued after it on some executors), so
 -- the next place opens its own script; the scripts' own "re-execute after teleport" stays out of it while this is on
--- (env.QustahLoaderQueued)
+-- (env.QustahLoaderQueued holds the JobId of the server it was set in: a value left over from an earlier server must
+-- not stop the loader from hooking the next teleport)
 local env = (getgenv and getgenv()) or _G
 local queue = (syn and syn.queue_on_teleport) or queue_on_teleport or (fluxus and fluxus.queue_on_teleport)
-if queue and not env.QustahLoaderQueued then
+if queue and env.QustahLoaderQueued ~= game.JobId then
 	local code = ('local function get(url) local ok, text = pcall(function() return game:HttpGet(url .. "?t=" .. os.time(), true) end) '
 		.. 'if ok and type(text) == "string" and #text > 0 then return text end end\n'
 		.. 'if not game:IsLoaded() then game.Loaded:Wait() end\n'
-		.. 'local source = get(%q) or get(%q) if source then loadstring(source)() end'):format(selfLink, mirrorOf(selfLink))
-	env.QustahLoaderQueued = true
+		.. 'warn("[Qustāh] reloading after the teleport")\n'
+		.. 'local source = get(%q) or get(%q)\n'
+		.. 'if source then loadstring(source)() else\n'
+		.. '\tpcall(function() game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Qustāh", Text = "Couldn\'t reload after the teleport", Duration = 8 }) end)\n'
+		.. 'end'):format(selfLink, mirrorOf(selfLink))
+	env.QustahLoaderQueued = game.JobId
 	local queued = false
 	game:GetService("Players").LocalPlayer.OnTeleport:Connect(function(state)
 		if queued or not (state == Enum.TeleportState.Started or state == Enum.TeleportState.InProgress) then return end
