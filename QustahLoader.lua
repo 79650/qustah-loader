@@ -2,11 +2,11 @@
 
 -- this file: queued after every teleport, so the next place opens its own script
 local selfLink = "https://qustah.xyz/loader.lua"
-local luarmor = "https://api.luarmor.net/files/v4/loaders/%s.lua"
+local scriptsLink = "https://raw.githubusercontent.com/79650/qustah-loader/refs/heads/main/scripts/%s.lua"
 local games = {
-	{ Name = "Shindo Life", GameIds = { 1511883870 }, Script = "e20e6446b04d9fc65c6ef4794edc13f6" },
+	{ Name = "Shindo Life", GameIds = { 1511883870 }, Script = "QustahShindo" },
 	-- (Minigames carries Target Assist: in its place it runs that)
-	{ Name = "Minigames", PlaceIds = { 277751860, 12946369250 }, Script = "bf61b7b56b2be58038ca8176f714ef44" },
+	{ Name = "Minigames", PlaceIds = { 277751860, 12946369250 }, Script = "QustahMinigames" },
 }
 
 local StarterGui = game:GetService("StarterGui")
@@ -33,17 +33,11 @@ end
 -- (env.QustahLoaderQueued)
 local env = (getgenv and getgenv()) or _G
 local queue = (syn and syn.queue_on_teleport) or queue_on_teleport or (fluxus and fluxus.queue_on_teleport)
--- Luarmor reads the key from the global script_key, which is gone in the next place: it goes along in the queued code
--- (it stays on this PC, inside the executor's teleport queue)
-local key = script_key or env.script_key
 if queue and not env.QustahLoaderQueued then
 	local code = ('local function get(url) local ok, text = pcall(function() return game:HttpGet(url .. "?t=" .. os.time(), true) end) '
 		.. 'if ok and type(text) == "string" and #text > 0 then return text end end\n'
 		.. 'if not game:IsLoaded() then game.Loaded:Wait() end\n'
 		.. 'local source = get(%q) or get(%q) if source then loadstring(source)() end'):format(selfLink, mirrorOf(selfLink))
-	if type(key) == "string" and key ~= "" then
-		code = ("script_key = %q\nlocal env = (getgenv and getgenv()) or _G env.script_key = script_key\n"):format(key) .. code
-	end
 	env.QustahLoaderQueued = true
 	local queued = false
 	game:GetService("Players").LocalPlayer.OnTeleport:Connect(function(state)
@@ -57,9 +51,18 @@ if not entry then
 	notice("This game isn't supported.")
 	return
 end
-local fetched, source = pcall(function() return game:HttpGet(luarmor:format(entry.Script), true) end)
-if not (fetched and type(source) == "string" and #source > 0) then
-	notice(entry.Name .. ": couldn't load the script (" .. tostring(fetched and "empty answer" or source) .. ")")
+-- raw GitHub first, the jsDelivr copy when raw fails
+local source, problem
+for _, url in ipairs({ scriptsLink:format(entry.Script), mirrorOf(scriptsLink:format(entry.Script)) }) do
+	local ok, text = pcall(function() return game:HttpGet(url .. "?t=" .. os.time(), true) end)
+	if ok and type(text) == "string" and #text > 0 then
+		source = text
+		break
+	end
+	problem = ok and "empty answer" or tostring(text)
+end
+if not source then
+	notice(entry.Name .. ": couldn't load the script (" .. tostring(problem) .. ")")
 	return
 end
 local chunk, compileError = loadstring(source, "=" .. entry.Name)
