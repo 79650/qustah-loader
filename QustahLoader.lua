@@ -2,7 +2,8 @@
 
 -- this file: queued after every teleport, so the next place opens its own script
 local selfLink = "https://qustah.xyz/loader.lua"
-local scriptsLink = "https://raw.githubusercontent.com/79650/qustah-loader/refs/heads/main/scripts/%s.lua"
+-- the scripts themselves live in their own repo (the file is named after the game entry below)
+local scriptsLink = "https://raw.githubusercontent.com/79650/jewvjs-s-savhas-sh-sahsvsjebebs-wneve/refs/heads/main/%s.lua"
 local games = {
 	{ Name = "Shindo Life", GameIds = { 1511883870 }, Script = "QustahShindo" },
 	-- (Minigames carries Target Assist: in its place it runs that)
