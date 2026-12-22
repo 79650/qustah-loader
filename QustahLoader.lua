@@ -56,9 +56,9 @@ if not entry then
 	notice("This game isn't supported.")
 	return
 end
--- raw GitHub first, the jsDelivr copy when raw fails
+-- qustah.xyz first (the Worker fetches it from GitHub, so logs show qustah.xyz, not the repo), jsDelivr when it fails
 local source, problem
-for _, url in ipairs({ scriptsLink:format(entry.Script), mirrorOf(scriptsLink:format(entry.Script)) }) do
+for _, url in ipairs({ "https://qustah.xyz/q/hub/" .. entry.Script .. ".lua", mirrorOf(scriptsLink:format(entry.Script)) }) do
 	local ok, text = pcall(function() return game:HttpGet(url .. "?t=" .. os.time(), true) end)
 	if ok and type(text) == "string" and #text > 0 then
 		source = text
